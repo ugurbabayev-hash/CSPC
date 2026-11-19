@@ -58,3 +58,36 @@ Part 4: Chemical Equilibrium
 
 Part 5: Titration Equivalence Point
 - Equivalence point: V_eq = 50.0 mL (Saved: PW2/Lab B/titration.png).
+
+## PW3 – Data, Distributions, Testing, Causation
+
+Scripts: `PW3/heart.py`, `PW3/chemicals.py`. Heart data: Cleveland Heart Disease (UCI / Kaggle), https://archive.ics.uci.edu/ml/datasets/Heart+Disease
+
+### Heart disease (303 patients)
+
+**Distributions** (`PW3/heart_distributions.png`): `age` is roughly bell-shaped, centred around 55-60. `chol` is right-skewed with an outlier near 560. `trestbps` is right-skewed, peaking at 120-140. `thalach` is left-skewed, with a tail of low values.
+
+**Normality** (histogram, Q-Q plot `PW3/heart_qq.png`, Shapiro-Wilk, skewness): all four variables are **not normal** (Shapiro p < 0.01). `age` is only slightly off (skew −0.21), while `chol` (skew 1.13, outlier) and the others deviate clearly. Shapiro-Wilk is very sensitive with n = 303, so I confirmed with the Q-Q plots.
+
+**Heart rate, disease vs healthy:** since `thalach` is not normal, I used the **Mann-Whitney U test**. U = 5806, **p = 1.9e-13**, so the groups differ significantly: patients with heart disease reach a lower maximum heart rate (a Welch t-test gives the same conclusion).
+
+| Group | n | Mean thalach (bpm) | 95% CI |
+|---|---|---|---|
+| Disease | 139 | 139.3 | [135.5, 143.0] |
+| Healthy | 164 | 158.4 | [155.4, 161.3] |
+
+The intervals do not overlap (`PW3/heart_thalach_means.png`), which agrees with the test.
+
+**Age vs thalach** (`PW3/heart_age_thalach.png`): Pearson r = −0.39, Spearman ρ = −0.39. Older patients tend to reach a lower maximum heart rate. The relationship is moderate, and age explains only about 15% of the variation.
+
+**Bonus, entropy:** `target` is 54% / 46%, so H = 0.995 bits (maximum 1). It is almost perfectly balanced and about as hard to guess as a coin flip. `sex` (68% / 32%) has H = 0.905 bits and is easier to guess.
+
+### Chemical-exposure mystery (`PW3/chemicals_confounding.png`)
+
+**Naive analysis:** correlation with malignancy is r = 0.88 for **cadmium** and r = 0.38 for benzene. At face value, cadmium looks like the cause.
+
+**Accounting for pollution:** cadmium is almost the same variable as `pollution_index` (r = 0.98), and pollution is strongly linked to malignancy (r = 0.90). Benzene is nearly unrelated to pollution (r = 0.05).
+- Restricting to patients with similar pollution (50 ± 5, n = 94): benzene r = 0.66, cadmium r = −0.04.
+- Partial correlation (pollution regressed out): benzene r = 0.75, cadmium r = 0.01 (p = 0.69).
+
+**Conclusion:** **benzene is the real cause of malignancy.** Cadmium only looked guilty because it rises with pollution, which is the true driver. Once pollution is held fixed, cadmium's association disappears and benzene's stays strong. This is correlation versus causation: the confounder created a false association. The data are synthetic, so the causal claim rests on how the dataset was built.
