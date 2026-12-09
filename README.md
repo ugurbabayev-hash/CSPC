@@ -1,136 +1,197 @@
 # CSPC - Computer Science for Physics and Chemistry
 
-My coursework repository. Each practical is under PW<n>/Lab <X>/.
+Five practicals exploring scientific computing with Python, from radioactive decay simulations to earthquake signal analysis.
 
-## Setup
+| Practical | Topic |
+|---|---|
+| [PW1](#pw1-radioactive-decay) | Simulation and reproducible computing |
+| [PW2](#pw2-numerical-methods) | Numerical differentiation, integration and optimization |
+| [PW3](#pw3-statistical-inference) | Distributions, hypothesis testing and confounding |
+| [PW4](#pw4-machine-learning) | Regression, classification, PCA and clustering |
+| [PW5](#pw5-seismic-signal-analysis) | Signal processing and earthquake analysis |
 
-Create the environment for a given lab:
+## PW1 Radioactive Decay
 
-conda env create -f PW<n>/Lab\ <X>/environment.yml
-conda activate cspc
+### Lab A - Simulation and Testing
 
----
+Radioactive decay was simulated using standard Python loops and NumPy. The project includes a Conda environment, Git version control and automated tests with pytest.
 
-## PW1 - Lab A: Reproducible Foundations
+| Method | Execution time |
+|---|---:|
+| Python loop | 1.8702 s |
+| NumPy | 0.0002 s |
 
-**What I built:**
-- Set up the CSPC repository structure, Conda environment, Git version control, unit tests with pytest, and a NumPy speed benchmark.
+The measured speed-up was 11548.36x. All unit tests passed successfully.
 
-**Speed comparison (loop vs NumPy):**
-- loop : 1.8702 s
-- numpy : 0.0002 s
-- speed-up: 11548.36 x faster
+### Lab B - Observed and Analytical Decay
 
-**Tests:** all passing? yes
+The observed radioactive counts follow an exponential decay curve. Snakemake tracks changes in the input dataset and plotting script, rebuilding the figure only when necessary.
 
-**Conclusion:**
-- NumPy code is much faster than standard Python loops for simulations.
-- Automated tests with pytest help verify that the code works correctly without manual checks.
-- Setting up Conda and Git makes the project clean, reliable, and easy to run anywhere.
+[Decay figure](PW1/Lab%20B/figure.png)
 
-## PW1 --- Lab B
+## PW2 Numerical Methods
 
-- **Data Findings:** The dataset records radioactive counts dropping exponentially over time.
-- **Analytical Match:** The scatter plot of observed data matches the smooth analytical decay curve ($N_0 e^{-\lambda t}$) closely across the entire time range.
-- **Snakemake Pipeline:** The Snakemake workflow tracks file dependencies (`decay_observed.csv` and `plot.py`) to automatically rebuild `figure.png` whenever inputs change, preventing unnecessary recalculations.
+### Lab A - Motion from Tracking Data
 
-## PW2 - Lab A: Motion from Tracking Data
+Numerical differentiation of position measurements gives a mean acceleration of approximately -8.58 m/s². Differentiation amplifies measurement noise, producing an acceleration standard deviation of 28.72 m/s².
 
-- **Measured Mean Acceleration:** ~ -8.58 m/s² (close to Earth's gravity).
-- **The Noise Problem:** Taking the derivative of position data amplifies tiny measurement errors. Even though the position curve looks smooth, the calculated acceleration swings wildly (std dev: 28.72).
-- **Integration Result:** Integrating the noisy acceleration back up suppresses the noise. The recovered position matches the original data almost perfectly (max difference: ~0.78 m).
-- **Bonus (2D Trajectory):** Successfully tracked 2D movement from `trajectory.csv`, calculated velocity for both $x$ and $y$ coordinates, and plotted the overall speed over time.
+Integrating the acceleration twice recovers the original position with a maximum difference of approximately 0.78 m.
 
-## PW2 --- Lab B: Optimization in Chemistry
+The bonus exercise calculates velocity and speed from a two-dimensional trajectory.
 
-Part 2: Method Comparison
-- Convex f(x): GD, Newton, and SLSQP all converged to x = 3.0000.
-- Non-Convex g(x):
-  - x0 = 0.0: GD & SLSQP found global min (x ≈ -1.3009); Newton hit local max (x ≈ 0.1699).
-  - x0 = 2.0: GD & Newton hit local min (x ≈ 1.1309); SLSQP found global min (x ≈ -1.3006).
+### Lab B - Optimization in Chemistry
 
-Part 3: Reaction Rate Fitting
-- Fitted k ≈ 0.2618 s^-1 (Saved: PW2/Lab B/kinetics.png).
+Gradient descent, Newton's method and SLSQP all converge to x = 3 for the convex function. For the non-convex function, the result depends on the starting point and optimization method.
 
-Part 4: Chemical Equilibrium
-- x ≈ 0.6638 mol (nH2 = nI2 ≈ 0.3362 mol, nHI ≈ 1.3277 mol).
-- Both Newton and SLSQP yielded identical results (Saved: PW2/Lab B/equilibrium.png).
+| Starting point | Gradient descent | Newton | SLSQP |
+|---|---:|---:|---:|
+| 0.0 | -1.3009 | 0.1699 | -1.3009 |
+| 2.0 | 1.1309 | 1.1309 | -1.3006 |
 
-Part 5: Titration Equivalence Point
-- Equivalence point: V_eq = 50.0 mL (Saved: PW2/Lab B/titration.png).
+- **Reaction kinetics:** The fitted reaction rate is k ≈ 0.2618 s⁻¹. [Kinetics figure](PW2/Lab%20B/kinetics.png)
+- **Chemical equilibrium:** The equilibrium extent is 0.6638 mol, leaving 0.3362 mol each of H₂ and I₂ and producing 1.3277 mol of HI. [Equilibrium figure](PW2/Lab%20B/equilibrium.png)
+- **Titration:** The equivalence point occurs at 50.0 mL. [Titration figure](PW2/Lab%20B/titration.png)
 
-## PW3 – Data, Distributions, Testing, Causation
+## PW3 Statistical Inference
 
-Scripts: `PW3/heart.py`, `PW3/chemicals.py`. Heart data: Cleveland Heart Disease (UCI / Kaggle), https://archive.ics.uci.edu/ml/datasets/Heart+Disease
+### Heart Disease Dataset
 
-### Heart disease (303 patients)
+The Cleveland dataset contains 303 patients. Histograms, Q-Q plots and Shapiro-Wilk tests show that age, cholesterol, resting blood pressure and maximum heart rate are not normally distributed.
 
-**Distributions** (`PW3/heart_distributions.png`): `age` is roughly bell-shaped, centred around 55-60. `chol` is right-skewed with an outlier near 560. `trestbps` is right-skewed, peaking at 120-140. `thalach` is left-skewed, with a tail of low values.
+Cholesterol has a strong right skew of 1.13, while age shows a smaller negative skew of -0.21.
 
-**Normality** (histogram, Q-Q plot `PW3/heart_qq.png`, Shapiro-Wilk, skewness): all four variables are **not normal** (Shapiro p < 0.01). `age` is only slightly off (skew −0.21), while `chol` (skew 1.13, outlier) and the others deviate clearly. Shapiro-Wilk is very sensitive with n = 303, so I confirmed with the Q-Q plots.
+[Distributions](PW3/heart_distributions.png) | [Q-Q plots](PW3/heart_qq.png)
 
-**Heart rate, disease vs healthy:** since `thalach` is not normal, I used the **Mann-Whitney U test**. U = 5806, **p = 1.9e-13**, so the groups differ significantly: patients with heart disease reach a lower maximum heart rate (a Welch t-test gives the same conclusion).
+The Mann-Whitney U test shows a significant difference in maximum heart rate between patients with and without heart disease (U = 5806, p = 1.9e-13).
 
-| Group | n | Mean thalach (bpm) | 95% CI |
-|---|---|---|---|
+| Group | Patients | Mean heart rate (bpm) | 95% CI |
+|---|---:|---:|---|
 | Disease | 139 | 139.3 | [135.5, 143.0] |
 | Healthy | 164 | 158.4 | [155.4, 161.3] |
 
-The intervals do not overlap (`PW3/heart_thalach_means.png`), which agrees with the test.
+Pearson and Spearman correlations between age and maximum heart rate are both approximately -0.39, indicating a moderate negative relationship.
 
-**Age vs thalach** (`PW3/heart_age_thalach.png`): Pearson r = −0.39, Spearman ρ = −0.39. Older patients tend to reach a lower maximum heart rate. The relationship is moderate, and age explains only about 15% of the variation.
+[Heart rate comparison](PW3/heart_thalach_means.png) | [Age and heart rate](PW3/heart_age_thalach.png)
 
-**Bonus, entropy:** `target` is 54% / 46%, so H = 0.995 bits (maximum 1). It is almost perfectly balanced and about as hard to guess as a coin flip. `sex` (68% / 32%) has H = 0.905 bits and is easier to guess.
+### Chemical Exposure and Confounding
 
-### Chemical-exposure mystery (`PW3/chemicals_confounding.png`)
+Cadmium initially shows a stronger correlation with malignancy than benzene. However, controlling for pollution substantially changes the results.
 
-**Naive analysis:** correlation with malignancy is r = 0.88 for **cadmium** and r = 0.38 for benzene. At face value, cadmium looks like the cause.
+| Analysis | Benzene | Cadmium |
+|---|---:|---:|
+| Initial correlation | 0.38 | 0.88 |
+| Similar pollution levels | 0.66 | -0.04 |
+| Partial correlation | 0.75 | 0.01 |
 
-**Accounting for pollution:** cadmium is almost the same variable as `pollution_index` (r = 0.98), and pollution is strongly linked to malignancy (r = 0.90). Benzene is nearly unrelated to pollution (r = 0.05).
-- Restricting to patients with similar pollution (50 ± 5, n = 94): benzene r = 0.66, cadmium r = −0.04.
-- Partial correlation (pollution regressed out): benzene r = 0.75, cadmium r = 0.01 (p = 0.69).
+Pollution explains the apparent association between cadmium and malignancy. Benzene retains a strong positive association after adjustment. This demonstrates why correlation alone cannot establish causation.
 
-**Conclusion:** **benzene is the real cause of malignancy.** Cadmium only looked guilty because it rises with pollution, which is the true driver. Once pollution is held fixed, cadmium's association disappears and benzene's stays strong. This is correlation versus causation: the confounder created a false association. The data are synthetic, so the causal claim rests on how the dataset was built.
+[Chemical exposure analysis](PW3/chemicals_confounding.png)
 
-## PW4 – Machine Learning
+### Bonus - Entropy
 
-### Session A – Concrete Compressive Strength
+| Variable | Entropy |
+|---|---:|
+| Target | 0.995 bits |
+| Sex | 0.905 bits |
 
-- **Data Preparation:** Removed 25 duplicates from 1030 samples, leaving 1005 samples with no missing values.
-- **Linear Regression:** Test R² = 0.5802, RMSE = 11.19 MPa.
-- **Residual Analysis:** The residual plot shows a nonlinear relationship between curing age and concrete strength.
-- **Polynomial Regression:** Degree 3 performed best (R² = 0.8813, RMSE = 5.95 MPa). Degree 4 showed severe overfitting.
-- **KNN:** K = 7 achieved 83.58% accuracy after scaling, compared to 82.09% without scaling.
-- **Decision Tree:** Selected depth = 5, with 84.58% accuracy and F1 = 0.7891.
-- **Safety:** Increasing the classification threshold from 0.5 to 0.9 reduced false positives from 15 to 1.
-- **Feature Importance:** Cement and age were among the most important features.
-- **Bonus:** Logarithmic age and water-to-binder ratio improved linear regression R² to 0.8064.
+The target variable is more balanced and therefore less predictable.
 
-### Session B – PCA and K-Means Clustering
+## PW4 Machine Learning
 
-- **Dataset:** 178 wine samples with 13 chemical features.
-- **PCA:** The first two standardized principal components explained 55.41% of variance. Eight components were needed to reach 90%.
-- **K-Means:** The elbow method indicated K = 3, with cluster sizes of 65, 51 and 62.
+### Session A - Concrete Compressive Strength
 
-| Method | Cluster Purity |
+After removing 25 duplicates, the dataset contains 1005 samples. Polynomial regression improves prediction accuracy compared with linear regression, while degree 4 produces severe overfitting.
+
+| Regression model | R² | RMSE (MPa) |
+|---|---:|---:|
+| Linear | 0.5802 | 11.19 |
+| Polynomial degree 3 | 0.8813 | 5.95 |
+
+The KNN classifier achieves 83.58% accuracy with K = 7 after feature scaling, compared with 82.09% without scaling.
+
+The decision tree achieves 84.58% accuracy and an F1 score of 0.7891 at depth 5.
+
+Increasing the classification threshold from 0.5 to 0.9 reduces false positives from 15 to 1. Physics-based feature engineering improves linear regression R² to 0.8064.
+
+[Regression results](PW4/results/A5_polynomial.csv) | [Residual analysis](PW4/figures/A4_residuals.png) | [Classification results](PW4/results/A_metrics.csv)
+
+### Session B - PCA and K-Means Clustering
+
+The wine dataset contains 178 samples and 13 chemical features. The first two standardized principal components explain 55.41% of the variance, while eight components are required to reach 90%.
+
+The elbow method identifies three clusters with sizes of 65, 51 and 62.
+
+| Method | Cluster purity |
 |---|---:|
 | Unscaled features | 70.22% |
 | Scaled features | 96.63% |
-| PCA (2 components) | 96.63% |
+| PCA with 2 components | 96.63% |
 
-- **Bonus:** Supervised KNN achieved 93.33% accuracy both with and without PCA.
-- **Snakemake:** Full rebuild and dependency tests were successful. Changing K in Session A did not rerun Session B.
+Supervised KNN achieves 93.33% accuracy both with and without PCA.
 
-**Results and figures:**
-- [Polynomial regression](PW4/results/A5_polynomial.csv)
-- [Residual plot](PW4/figures/A4_residuals.png)
-- [Classification metrics](PW4/results/A_metrics.csv)
-- [Elbow method](PW4/figures/B4_elbow.png)
-- [Wine clusters](PW4/figures/B5_clusters.png)
+Snakemake dependency tests were successful. Changing parameters in Session A did not rerun Session B.
 
-**Conclusion:** Feature scaling, appropriate model complexity and physics-based feature engineering improve machine learning performance. Snakemake makes the workflow reproducible.
+[Elbow method](PW4/figures/B4_elbow.png) | [Wine clusters](PW4/figures/B5_clusters.png)
 
-**Run the workflow:**
+## PW5 Seismic Signal Analysis
 
-    cd PW4
-    snakemake --cores 1
+### Signal Processing
+
+The seismograms record ground velocity in three directions at 100 Hz. P-waves arrive first and are visible on the vertical channel, followed by stronger S-waves on the horizontal channels.
+
+FFT analysis identifies a dominant background frequency of 0.15 Hz. The symmetric spectrum results from the real-valued input signal. Inverse FFT successfully reconstructs the original signal.
+
+A 0.5–10 Hz band-pass filter reduces background vibrations and high-frequency noise. A 0.5 s moving-average envelope provides better arrival detection than shorter or longer windows.
+
+P-wave and S-wave arrivals are detected using 5% and 10% envelope thresholds. Using the horizontal envelope maximum instead of the S-wave onset would overestimate the distance by approximately 68 km.
+
+The spectrogram shows higher frequencies during the P-wave arrival and lower frequencies during later seismic waves.
+
+### Earthquake Results
+
+| Parameter | Event A | Event B |
+|---|---:|---:|
+| P arrival (s) | 108.42 | 84.25 |
+| S arrival (s) | 144.08 | 102.43 |
+| Distance (km) | 306.13 | 156.07 |
+| Origin time (s) | 59.04 | 59.08 |
+| PGV (cm/s) | 1.5105 | 0.5711 |
+| Magnitude | 6.66 | 5.36 |
+
+Event B is closer to the station, while Event A has a greater magnitude.
+
+A one-second uncertainty in the S-wave arrival produces a distance uncertainty of ±8.58 km. The magnitude calculation accounts for distance because seismic amplitude decreases during propagation. According to the given formula, one magnitude unit corresponds to approximately 3.55 times greater PGV at the same distance.
+
+### Figures and Results
+
+- [Original seismogram](PW5/figures/S1_record.png)
+- [Background vibrations](PW5/figures/S1_quiet.png)
+- [FFT analysis](PW5/figures/S2_fft.png)
+- [Frequency spectrum](PW5/figures/S2_spectrum.png)
+- [Band-pass filtering](PW5/figures/S3_filter.png)
+- [Signal envelopes](PW5/figures/S4_envelopes.png)
+- [Envelope window comparison](PW5/figures/S4_windows.png)
+- [P-wave and S-wave arrivals](PW5/figures/S5_arrivals.png)
+- [Horizontal envelope maximum](PW5/figures/S5_peak.png)
+- [Spectrogram](PW5/figures/S7_spectrogram.png)
+- [Earthquake results](PW5/results/events.csv)
+- [Analysis report](PW5/results/report.txt)
+
+### Reproducibility
+
+The Snakemake workflow automatically processes both seismograms and generates the event report.
+
+| Dependency test | Result |
+|---|---|
+| Delete results | Full rebuild |
+| Repeat without changes | No recalculation |
+| Modify report.py | Report rebuilt |
+| Modify analyse.py | Analysis and report rebuilt |
+
+All four dependency tests were successful. The original filter settings were restored after testing.
+
+## Environment
+
+All practicals were developed using Python in the Conda environment `cspc`.
+
+Main packages: NumPy, pandas, SciPy, Matplotlib, scikit-learn, pytest and Snakemake.

@@ -1,0 +1,23 @@
+SEISMIC EVENT ANALYSIS REPORT
+========================================
+
+Event: seismogram_A.csv
+P arrival: 108.42 s
+S arrival: 144.08 s
+Distance: 306.13 km
+Origin time: 59.04 s
+Distance uncertainty: +/- 8.58 km
+PGV: 1.5105 cm/s
+Magnitude: 6.66
+
+Event: seismogram_B.csv
+P arrival: 84.25 s
+S arrival: 102.43 s
+Distance: 156.07 km
+Origin time: 59.08 s
+Distance uncertainty: +/- 8.58 km
+PGV: 0.5711 cm/s
+Magnitude: 5.36
+
+Closest earthquake: seismogram_B.csv
+Strongest earthquake: seismogram_A.csv
