@@ -91,3 +91,46 @@ The intervals do not overlap (`PW3/heart_thalach_means.png`), which agrees with 
 - Partial correlation (pollution regressed out): benzene r = 0.75, cadmium r = 0.01 (p = 0.69).
 
 **Conclusion:** **benzene is the real cause of malignancy.** Cadmium only looked guilty because it rises with pollution, which is the true driver. Once pollution is held fixed, cadmium's association disappears and benzene's stays strong. This is correlation versus causation: the confounder created a false association. The data are synthetic, so the causal claim rests on how the dataset was built.
+
+## PW4 – Machine Learning
+
+### Session A – Concrete Compressive Strength
+
+- **Data Preparation:** Removed 25 duplicates from 1030 samples, leaving 1005 samples with no missing values.
+- **Linear Regression:** Test R² = 0.5802, RMSE = 11.19 MPa.
+- **Residual Analysis:** The residual plot shows a nonlinear relationship between curing age and concrete strength.
+- **Polynomial Regression:** Degree 3 performed best (R² = 0.8813, RMSE = 5.95 MPa). Degree 4 showed severe overfitting.
+- **KNN:** K = 7 achieved 83.58% accuracy after scaling, compared to 82.09% without scaling.
+- **Decision Tree:** Selected depth = 5, with 84.58% accuracy and F1 = 0.7891.
+- **Safety:** Increasing the classification threshold from 0.5 to 0.9 reduced false positives from 15 to 1.
+- **Feature Importance:** Cement and age were among the most important features.
+- **Bonus:** Logarithmic age and water-to-binder ratio improved linear regression R² to 0.8064.
+
+### Session B – PCA and K-Means Clustering
+
+- **Dataset:** 178 wine samples with 13 chemical features.
+- **PCA:** The first two standardized principal components explained 55.41% of variance. Eight components were needed to reach 90%.
+- **K-Means:** The elbow method indicated K = 3, with cluster sizes of 65, 51 and 62.
+
+| Method | Cluster Purity |
+|---|---:|
+| Unscaled features | 70.22% |
+| Scaled features | 96.63% |
+| PCA (2 components) | 96.63% |
+
+- **Bonus:** Supervised KNN achieved 93.33% accuracy both with and without PCA.
+- **Snakemake:** Full rebuild and dependency tests were successful. Changing K in Session A did not rerun Session B.
+
+**Results and figures:**
+- [Polynomial regression](PW4/results/A5_polynomial.csv)
+- [Residual plot](PW4/figures/A4_residuals.png)
+- [Classification metrics](PW4/results/A_metrics.csv)
+- [Elbow method](PW4/figures/B4_elbow.png)
+- [Wine clusters](PW4/figures/B5_clusters.png)
+
+**Conclusion:** Feature scaling, appropriate model complexity and physics-based feature engineering improve machine learning performance. Snakemake makes the workflow reproducible.
+
+**Run the workflow:**
+
+    cd PW4
+    snakemake --cores 1
